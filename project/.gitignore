@@ -5,3 +5,5 @@
 *.sqlight
 .pip_cache/
 .env.prod
+# vendored CERT/CC decision tables (everything else stays ignored)
+!application/main/core/ssvc/tables/**/*.json

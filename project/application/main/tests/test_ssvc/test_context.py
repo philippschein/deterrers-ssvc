@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 from django.test import SimpleTestCase
 
-from main.core.ssvc.context import cves_of
+from main.core.ssvc.context import cves_of, parse_cvss
 
 
 def vul(*refs):
@@ -24,3 +24,23 @@ class CvesOfTest(SimpleTestCase):
 
     def test_finding_without_cve(self):
         self.assertEqual(cves_of(vul()), [])
+
+
+class ParseCvssTest(SimpleTestCase):
+    def test_v2(self):
+        self.assertEqual(parse_cvss('AV:N/AC:L/Au:N/C:P/I:P/A:P'),
+                         {'AV': 'N', 'AC': 'L', 'Au': 'N', 'C': 'P', 'I': 'P', 'A': 'P'})
+
+    def test_v3_1(self):
+        self.assertEqual(parse_cvss('CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H'),
+                         {'AV': 'N', 'AC': 'L', 'PR': 'N', 'UI': 'N', 'S': 'U',
+                          'C': 'H', 'I': 'H', 'A': 'H'})
+
+    def test_v4_with_exploit_maturity(self):
+        self.assertEqual(
+            parse_cvss('CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:A'),
+            {'AV': 'N', 'AC': 'L', 'AT': 'N', 'PR': 'N', 'UI': 'N', 'VC': 'H', 'VI': 'H',
+             'VA': 'H', 'SC': 'N', 'SI': 'N', 'SA': 'N', 'E': 'A'})
+
+    def test_empty_vector(self):
+        self.assertEqual(parse_cvss(''), {})
